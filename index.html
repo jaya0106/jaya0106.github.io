@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jaya Kumari — Frontend Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0E1320;
+    --bg-alt: #141B2C;
+    --surface: #1A2236;
+    --surface-2: #202B44;
+    --line: #2A3450;
+    --text: #E9ECF3;
+    --text-dim: #9AA4BC;
+    --text-faint: #616D8C;
+    --amber: #E8A33D;
+    --amber-dim: #E8A33D33;
+    --teal: #5FD4C4;
+    --teal-dim: #5FD4C433;
+    --radius: 10px;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+  }
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  h1,h2,h3{ font-family:'Space Grotesk', sans-serif; font-weight:600; letter-spacing:-0.01em; }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+
+  a{ color:inherit; text-decoration:none; }
+  a:focus-visible, button:focus-visible{ outline:2px solid var(--teal); outline-offset:3px; border-radius:4px; }
+
+  ::selection{ background:var(--teal); color:var(--bg); }
+
+  .wrap{ max-width:1080px; margin:0 auto; padding:0 32px; }
+  @media (max-width:640px){ .wrap{ padding:0 20px; } }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    background:rgba(14,19,32,0.72);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid transparent;
+    transition:border-color .3s ease;
+  }
+  nav.scrolled{ border-bottom-color:var(--line); }
+  nav .wrap{ display:flex; align-items:center; justify-content:space-between; height:64px; }
+  .nav-mark{ font-family:'Space Grotesk'; font-weight:700; font-size:15px; letter-spacing:0.02em; }
+  .nav-mark span{ color:var(--amber); }
+  .nav-links{ display:flex; gap:28px; font-size:13px; color:var(--text-dim); font-family:'JetBrains Mono'; }
+  .nav-links a{ transition:color .2s ease; position:relative; }
+  .nav-links a:hover{ color:var(--text); }
+  @media (max-width:640px){ .nav-links{ display:none; } }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    display:flex; flex-direction:column; justify-content:center;
+    overflow:hidden;
+  }
+  #swarm{ position:absolute; inset:0; width:100%; height:100%; z-index:0; opacity:0.9; }
+  .hero-fade{
+    position:absolute; inset:0; z-index:1; pointer-events:none;
+    background:linear-gradient(180deg, rgba(14,19,32,0.1) 0%, rgba(14,19,32,0.55) 70%, var(--bg) 100%);
+  }
+  .hero-content{ position:relative; z-index:2; }
+  .eyebrow{
+    font-family:'JetBrains Mono'; font-size:12px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--teal); margin-bottom:18px;
+    display:flex; align-items:center; gap:10px;
+    opacity:0; transform:translateY(10px); animation: rise .7s ease forwards .1s;
+  }
+  .eyebrow::before{ content:''; width:7px; height:7px; border-radius:50%; background:var(--teal); box-shadow:0 0 0 4px var(--teal-dim); }
+  .hero h1{
+    font-size:clamp(40px, 7vw, 76px); line-height:1.02; letter-spacing:-0.02em;
+    opacity:0; transform:translateY(16px); animation: rise .8s ease forwards .25s;
+  }
+  .hero h1 em{ font-style:normal; color:var(--amber); }
+  .hero p.role{
+    margin-top:20px; font-size:clamp(16px,2.4vw,20px); color:var(--text-dim); max-width:560px;
+    opacity:0; transform:translateY(16px); animation: rise .8s ease forwards .42s;
+  }
+  .hero-meta{
+    margin-top:34px; display:flex; flex-wrap:wrap; gap:14px 22px; font-family:'JetBrains Mono'; font-size:13px; color:var(--text-faint);
+    opacity:0; transform:translateY(16px); animation: rise .8s ease forwards .58s;
+  }
+  .hero-meta a{ color:var(--text-dim); border-bottom:1px solid var(--line); padding-bottom:2px; transition: color .2s ease, border-color .2s ease; }
+  .hero-meta a:hover{ color:var(--teal); border-color:var(--teal); }
+  .scroll-cue{
+    position:absolute; bottom:36px; left:32px; z-index:2;
+    font-family:'JetBrains Mono'; font-size:11px; color:var(--text-faint);
+    display:flex; align-items:center; gap:10px;
+    opacity:0; animation: rise .8s ease forwards 1s;
+  }
+  .scroll-cue .line{ width:28px; height:1px; background:var(--text-faint); position:relative; overflow:hidden; }
+  .scroll-cue .line::after{ content:''; position:absolute; left:-100%; top:0; width:100%; height:100%; background:var(--teal); animation: slide 1.8s ease-in-out infinite; }
+  @keyframes slide{ 0%{left:-100%;} 50%{left:0;} 100%{left:100%;} }
+  @keyframes rise{ to{ opacity:1; transform:translateY(0); } }
+
+  /* ---------- SECTION SHARED ---------- */
+  section{ padding:110px 0; position:relative; }
+  @media (max-width:640px){ section{ padding:72px 0; } }
+  .section-head{ margin-bottom:52px; }
+  .section-num{ font-family:'JetBrains Mono'; font-size:12px; color:var(--amber); margin-bottom:10px; letter-spacing:0.08em; }
+  .section-head h2{ font-size:clamp(26px,4vw,36px); }
+  .section-head p{ margin-top:12px; color:var(--text-dim); max-width:520px; font-size:15px; }
+
+  .reveal{ opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  /* ---------- ABOUT ---------- */
+  .about-grid{ display:grid; grid-template-columns:1.3fr 1fr; gap:56px; align-items:start; }
+  @media (max-width:780px){ .about-grid{ grid-template-columns:1fr; } }
+  .about-grid p{ color:var(--text-dim); font-size:16px; margin-bottom:16px; }
+  .about-grid strong{ color:var(--text); font-weight:600; }
+  .stat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; }
+  .stat{ background:var(--surface); padding:22px 20px; }
+  .stat .num{ font-family:'Space Grotesk'; font-size:28px; color:var(--amber); font-weight:700; }
+  .stat .label{ font-family:'JetBrains Mono'; font-size:11px; color:var(--text-faint); margin-top:4px; text-transform:uppercase; letter-spacing:0.05em; }
+
+  /* ---------- EXPERIENCE TIMELINE ---------- */
+  .timeline{ position:relative; padding-left:28px; border-left:1px solid var(--line); }
+  .tl-item{ position:relative; padding-bottom:48px; }
+  .tl-item:last-child{ padding-bottom:0; }
+  .tl-item::before{
+    content:''; position:absolute; left:-33px; top:4px; width:9px; height:9px; border-radius:50%;
+    background:var(--bg); border:2px solid var(--teal); box-shadow:0 0 0 4px var(--bg);
+  }
+  .tl-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:10px 16px; margin-bottom:6px; }
+  .tl-head h3{ font-size:19px; }
+  .tl-head .yr{ font-family:'JetBrains Mono'; font-size:12px; color:var(--text-faint); }
+  .tl-role{ font-family:'JetBrains Mono'; font-size:13px; color:var(--teal); margin-bottom:14px; }
+  .tl-item ul{ list-style:none; display:flex; flex-direction:column; gap:9px; }
+  .tl-item li{ color:var(--text-dim); font-size:14.5px; padding-left:18px; position:relative; }
+  .tl-item li::before{ content:'—'; position:absolute; left:0; color:var(--text-faint); }
+
+  /* ---------- FEATURED PROJECT ---------- */
+  .feature-card{
+    border:1px solid var(--line); border-radius:14px; background:var(--surface);
+    padding:0; overflow:hidden; display:grid; grid-template-columns:1fr 1fr;
+  }
+  @media (max-width:780px){ .feature-card{ grid-template-columns:1fr; } }
+  .feature-visual{ position:relative; min-height:280px; background:var(--bg-alt); border-right:1px solid var(--line); }
+  @media (max-width:780px){ .feature-visual{ border-right:none; border-bottom:1px solid var(--line); } }
+  #network{ width:100%; height:100%; display:block; }
+  .feature-body{ padding:38px 34px; }
+  .feature-body .tl-role{ margin-bottom:10px; }
+  .feature-body h3{ font-size:22px; margin-bottom:6px; }
+  .feature-body .team{ font-family:'JetBrains Mono'; font-size:12px; color:var(--text-faint); margin-bottom:18px; }
+  .feature-body ul{ list-style:none; display:flex; flex-direction:column; gap:10px; margin-bottom:22px; }
+  .feature-body li{ color:var(--text-dim); font-size:14.5px; padding-left:18px; position:relative; }
+  .feature-body li::before{ content:'—'; position:absolute; left:0; color:var(--text-faint); }
+  .metric-pill{
+    display:inline-flex; align-items:baseline; gap:6px; background:var(--amber-dim); border:1px solid #E8A33D55;
+    padding:6px 12px; border-radius:100px; font-family:'JetBrains Mono'; font-size:12px; color:var(--amber); margin-bottom:20px;
+  }
+  .tag-row{ display:flex; flex-wrap:wrap; gap:8px; }
+  .tag{ font-family:'JetBrains Mono'; font-size:11.5px; color:var(--text-dim); border:1px solid var(--line); padding:5px 10px; border-radius:6px; }
+  a.tag:hover{ border-color:var(--teal); color:var(--teal); }
+
+  /* ---------- SKILLS ---------- */
+  .skill-groups{ display:grid; grid-template-columns:repeat(2, 1fr); gap:28px 40px; }
+  @media (max-width:640px){ .skill-groups{ grid-template-columns:1fr; } }
+  .skill-group h4{
+    font-family:'JetBrains Mono'; font-size:12px; text-transform:uppercase; letter-spacing:0.08em;
+    color:var(--text-faint); margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--line);
+  }
+  .chip-row{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{
+    font-size:13.5px; color:var(--text); background:var(--surface); border:1px solid var(--line);
+    padding:7px 13px; border-radius:7px; transition:border-color .2s ease, transform .2s ease, background .2s ease;
+  }
+  .chip:hover{ border-color:var(--teal); transform:translateY(-2px); background:var(--surface-2); }
+
+  /* ---------- EDUCATION / LANG ---------- */
+  .ed-row{ display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; padding:24px 0; border-bottom:1px solid var(--line); }
+  .ed-row:last-of-type{ border-bottom:none; }
+  .ed-row h3{ font-size:18px; }
+  .ed-row .sub{ color:var(--text-dim); font-size:14px; margin-top:4px; }
+  .ed-row .yr{ font-family:'JetBrains Mono'; font-size:12px; color:var(--text-faint); }
+  .lang-row{ display:flex; gap:24px; margin-top:22px; flex-wrap:wrap; }
+  .lang-item{ font-family:'JetBrains Mono'; font-size:13px; color:var(--text-dim); }
+  .lang-item b{ color:var(--text); font-weight:500; }
+
+  /* ---------- CONTACT / FOOTER ---------- */
+  footer{ padding:100px 0 50px; border-top:1px solid var(--line); }
+  .contact-head{ text-align:left; margin-bottom:44px; }
+  .contact-head h2{ font-size:clamp(30px,5vw,48px); }
+  .contact-links{ display:flex; flex-wrap:wrap; gap:14px; margin-bottom:60px; }
+  .contact-links a{
+    font-family:'JetBrains Mono'; font-size:13.5px; padding:12px 18px; border:1px solid var(--line); border-radius:8px;
+    color:var(--text-dim); transition:all .2s ease; display:inline-flex; align-items:center; gap:8px;
+  }
+  .contact-links a:hover{ border-color:var(--teal); color:var(--text); background:var(--surface); }
+  .foot-bottom{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-family:'JetBrains Mono'; font-size:11.5px; color:var(--text-faint); }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="wrap">
+    <div class="nav-mark">JAYA<span>.</span>KUMARI</div>
+    <div class="nav-links">
+      <a href="#about">About</a>
+      <a href="#experience">Experience</a>
+      <a href="#project">Capstone</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact">Contact</a>
+      <a href="Jaya_Kumari_Resume.pdf" download style="color:var(--amber);">Resume ↓</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <canvas id="swarm"></canvas>
+  <div class="hero-fade"></div>
+  <div class="hero-content wrap">
+    <div class="eyebrow">Available for junior frontend / full-stack / data analysis roles</div>
+    <h1>Jaya Kumari<br>builds <em>interfaces</em><br>that hold up.</h1>
+    <p class="role">Frontend developer with full-stack internship experience — React, Node, and a cybersecurity capstone that models how swarms detect threats.</p>
+    <div class="hero-meta">
+      <a href="mailto:jayak8175@gmail.com">jayak8175@gmail.com</a>
+      <span>+92 333 322 9267</span>
+      <span>Karachi, Sindh, Pakistan</span>
+      <a href="https://github.com/jaya0106" target="_blank" rel="noopener">GitHub ↗</a>
+      <a href="https://www.linkedin.com/in/jaya-kumari-5a8ba9202" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a href="Jaya_Kumari_Resume.pdf" download>Download Resume (PDF) ↓</a>
+    </div>
+  </div>
+  <div class="scroll-cue"><div class="line"></div>SCROLL</div>
+</section>
+
+<section id="about">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-num">01 / About</div>
+      <h2>Frontend first, full-stack by necessity.</h2>
+    </div>
+    <div class="about-grid">
+      <div class="reveal">
+        <p>Final-year <strong>Computer Science</strong> student at Iqra University, graduating July 2026. During a full-stack internship at DevelopersHub.co, I built the component layer and the API layer of an e-commerce application — <strong>React and Tailwind on the front, JWT auth and CRUD modules on the back</strong> — which is how I think about frontend work now: as one piece of a system, not an isolated layer.</p>
+        <p>Alongside that, I've worked as a <strong>Python developer and data analyst</strong>, cleaning datasets and building visualizations, and led the interface and modeling work on a <strong>swarm-intelligence cyber defence prototype</strong> for my capstone. I'm looking for a junior role where I can own UI work end-to-end and keep growing into the backend.</p>
+      </div>
+      <div class="stat-grid reveal">
+        <div class="stat"><div class="num">20+</div><div class="label">UI components shipped</div></div>
+        <div class="stat"><div class="num">3</div><div class="label">REST APIs integrated</div></div>
+        <div class="stat"><div class="num">70–80%</div><div class="label">threat detection accuracy</div></div>
+        <div class="stat"><div class="num">5+</div><div class="label">data visualizations built</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-num">02 / Experience</div>
+      <h2>Two internships, two disciplines.</h2>
+      <p>One building product UI end-to-end, one turning raw data into decisions.</p>
+    </div>
+    <div class="timeline reveal">
+      <div class="tl-item">
+        <div class="tl-head"><h3>DevelopersHub.co</h3><span class="yr">2025</span></div>
+        <div class="tl-role">Full Stack Developer Intern</div>
+        <ul>
+          <li>Built 20+ reusable, responsive UI components with React.js and Tailwind CSS, cutting redundant code across the project.</li>
+          <li>Integrated 3 REST APIs via Axios for real-time dynamic data rendering across key application views.</li>
+          <li>Implemented JWT-based authentication and role-based authorization, securing both user and admin access flows for an e-commerce app.</li>
+          <li>Engineered 4–5 full CRUD modules with Node.js, Express.js, and MongoDB, forming the app's core data layer.</li>
+        </ul>
+        <div class="tag-row" style="margin-top:16px;">
+          <a class="tag" href="https://github.com/jaya0106/ecommerce-fullstack-design" target="_blank" rel="noopener" style="transition:border-color .2s ease,color .2s ease;">View repo ↗</a>
+          <a class="tag" href="README-ecommerce-fullstack-design.md" target="_blank" rel="noopener" style="transition:border-color .2s ease,color .2s ease;">README ↗</a>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-head"><h3>Zapfic.co</h3><span class="yr">2025</span></div>
+        <div class="tl-role">Python Developer &amp; Data Analyst — Mentorship</div>
+        <ul>
+          <li>Cleaned and preprocessed a structured dataset with Python and Pandas, resolving inconsistencies ahead of analysis.</li>
+          <li>Ran exploratory data analysis to surface patterns across key variables, documenting findings for the team.</li>
+          <li>Designed 5+ visualizations in Matplotlib and Seaborn to communicate trends to non-technical stakeholders.</li>
+          <li>Contributed data-driven insights that informed decisions across multiple project modules.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="project">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-num">03 / Capstone</div>
+      <h2>Swarm Intelligence Cyber Defence System</h2>
+      <p>The idea driving this whole site's hero animation — agents that sense and respond to their neighbors, the same behavior the system models to catch threats.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-visual"><canvas id="network"></canvas></div>
+      <div class="feature-body">
+        <div class="tl-role">Team of 4 · 2024–2025</div>
+        <h3>SICDS — anomaly detection via swarm behavior</h3>
+        <div class="team">Co-designed model · system architecture · intelligent agent design</div>
+        <div class="metric-pill">● 70–80% threat detection accuracy</div>
+        <ul>
+          <li>Co-designed a swarm-intelligence anomaly detection model, tested against real and synthetic network traffic.</li>
+          <li>Built a multi-agent simulation engine mimicking collective swarm behavior to flag network threats in real time.</li>
+          <li>Applied nature-inspired anomaly detection algorithms across varied network conditions to reach the accuracy above.</li>
+          <li>Delivered an end-to-end cybersecurity prototype as part of a 4-person team, from architecture to agent design.</li>
+        </ul>
+        <div class="tag-row">
+          <span class="tag">Python</span>
+          <span class="tag">Multi-Agent Simulation</span>
+          <span class="tag">Anomaly Detection</span>
+          <span class="tag">Swarm Intelligence</span>
+          <a class="tag" href="https://github.com/jaya0106/SICDS" target="_blank" rel="noopener" style="transition:border-color .2s ease,color .2s ease;">View repo ↗</a>
+          <a class="tag" href="README-SICDS.md" target="_blank" rel="noopener" style="transition:border-color .2s ease,color .2s ease;">README ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-num">04 / Skills</div>
+      <h2>The stack, grouped by what it's for.</h2>
+    </div>
+    <div class="skill-groups reveal">
+      <div class="skill-group">
+        <h4>Frontend</h4>
+        <div class="chip-row">
+          <span class="chip">HTML5</span><span class="chip">CSS3</span><span class="chip">JavaScript (ES6+)</span>
+          <span class="chip">React.js</span><span class="chip">Tailwind CSS</span><span class="chip">Bootstrap</span>
+        </div>
+      </div>
+      <div class="skill-group">
+        <h4>Backend</h4>
+        <div class="chip-row">
+          <span class="chip">Node.js</span><span class="chip">Express.js</span><span class="chip">MongoDB</span><span class="chip">REST APIs</span>
+        </div>
+      </div>
+      <div class="skill-group">
+        <h4>Data &amp; Python</h4>
+        <div class="chip-row">
+          <span class="chip">Python</span><span class="chip">Pandas</span><span class="chip">Data Preprocessing</span>
+          <span class="chip">EDA</span><span class="chip">Matplotlib</span><span class="chip">Seaborn</span>
+        </div>
+      </div>
+      <div class="skill-group">
+        <h4>AI &amp; Security</h4>
+        <div class="chip-row">
+          <span class="chip">Swarm Intelligence</span><span class="chip">Nature-Inspired Algorithms</span>
+          <span class="chip">Anomaly Detection</span><span class="chip">Intelligent Agent Systems</span>
+        </div>
+      </div>
+      <div class="skill-group">
+        <h4>Tools</h4>
+        <div class="chip-row">
+          <span class="chip">Git</span><span class="chip">GitHub</span><span class="chip">VS Code</span><span class="chip">Postman</span><span class="chip">Figma</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="education">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-num">05 / Education</div>
+      <h2>Background</h2>
+    </div>
+    <div class="reveal">
+      <div class="ed-row">
+        <div><h3>Iqra University, Karachi</h3><div class="sub">Bachelor of Science in Computer Science</div></div>
+        <div class="yr">Expected July 2026</div>
+      </div>
+      <div class="lang-row">
+        <div class="lang-item"><b>English</b> — Professional</div>
+        <div class="lang-item"><b>Urdu</b> — Native</div>
+        <div class="lang-item"><b>Sindhi</b> — Native</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="contact-head reveal">
+      <div class="section-num">06 / Contact</div>
+      <h2>Let's talk about the role.</h2>
+    </div>
+    <div class="contact-links reveal">
+      <a href="mailto:jayak8175@gmail.com">✉ jayak8175@gmail.com</a>
+      <a href="tel:+923333229267">☎ +92 333 322 9267</a>
+      <a href="https://github.com/jaya0106" target="_blank" rel="noopener">GitHub — jaya0106</a>
+      <a href="https://www.linkedin.com/in/jaya-kumari-5a8ba9202" target="_blank" rel="noopener">LinkedIn — jaya-kumari</a>
+      <a href="Jaya_Kumari_Resume.pdf" download>⬇ Download Resume (PDF)</a>
+    </div>
+    <div class="foot-bottom">
+      <span>Jaya Kumari — Karachi, Sindh, Pakistan</span>
+      <span>Built with intent, not a template</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ---- nav scroll state ----
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 20);
+  }, { passive:true });
+
+  // ---- scroll reveal ----
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const revealEls = document.querySelectorAll('.reveal');
+  if (reduceMotion) {
+    revealEls.forEach(el => el.classList.add('in'));
+  } else {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.15 });
+    revealEls.forEach(el => io.observe(el));
+  }
+
+  // ============================================================
+  // HERO SWARM — lightweight boids: agents patrol, mouse acts as
+  // an "anomaly" the swarm detects and reacts to.
+  // ============================================================
+  (function swarm(){
+    const canvas = document.getElementById('swarm');
+    const ctx = canvas.getContext('2d');
+    let w, h, dpr;
+    let agents = [];
+    const COUNT = 70;
+    const mouse = { x:-9999, y:-9999, active:false };
+
+    function resize(){
+      dpr = Math.min(window.devicePixelRatio||1, 2);
+      w = canvas.clientWidth = canvas.parentElement.offsetWidth;
+      h = canvas.clientHeight = canvas.parentElement.offsetHeight;
+      canvas.width = w*dpr; canvas.height = h*dpr;
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+
+    function init(){
+      resize();
+      agents = Array.from({length:COUNT}, () => ({
+        x: Math.random()*w, y: Math.random()*h,
+        vx: (Math.random()-0.5)*0.4, vy: (Math.random()-0.5)*0.4,
+        alert: 0
+      }));
+    }
+
+    function step(){
+      const detectR = 130, detectR2 = detectR*detectR;
+      for (let a of agents){
+        let cx=0, cy=0, sx=0, sy=0, ax=0, ay=0, n=0;
+        for (let b of agents){
+          if (a===b) continue;
+          const dx=b.x-a.x, dy=b.y-a.y, d2=dx*dx+dy*dy;
+          if (d2 < 6400){
+            cx+=b.x; cy+=b.y; n++;
+            ax+=b.vx; ay+=b.vy;
+            if (d2 < 700){ sx -= dx*0.02; sy -= dy*0.02; }
+          }
+        }
+        if (n>0){
+          cx/=n; cy/=n; ax/=n; ay/=n;
+          a.vx += (cx-a.x)*0.0004 + (ax-a.vx)*0.02 + sx*0.02;
+          a.vy += (cy-a.y)*0.0004 + (ay-a.vy)*0.02 + sy*0.02;
+        }
+        // mouse = anomaly: nearby agents flee slightly and light up
+        let targetAlert = 0;
+        if (mouse.active){
+          const dx=a.x-mouse.x, dy=a.y-mouse.y, d2=dx*dx+dy*dy;
+          if (d2 < detectR2){
+            const d = Math.sqrt(d2)||1;
+            a.vx += (dx/d)*0.09;
+            a.vy += (dy/d)*0.09;
+            targetAlert = 1 - d/detectR;
+          }
+        }
+        a.alert += (targetAlert - a.alert)*0.08;
+
+        // speed clamp
+        const sp = Math.hypot(a.vx,a.vy);
+        const maxSp = 0.9;
+        if (sp > maxSp){ a.vx = a.vx/sp*maxSp; a.vy = a.vy/sp*maxSp; }
+        a.x += a.vx; a.y += a.vy;
+
+        if (a.x < -20) a.x = w+20; if (a.x > w+20) a.x = -20;
+        if (a.y < -20) a.y = h+20; if (a.y > h+20) a.y = -20;
+      }
+    }
+
+    function draw(){
+      ctx.clearRect(0,0,w,h);
+      // connective lines
+      for (let i=0;i<agents.length;i++){
+        const a = agents[i];
+        for (let j=i+1;j<agents.length;j++){
+          const b = agents[j];
+          const dx=b.x-a.x, dy=b.y-a.y, d2=dx*dx+dy*dy;
+          if (d2 < 6400){
+            const t = 1 - d2/6400;
+            const alertBoost = Math.max(a.alert,b.alert);
+            ctx.strokeStyle = alertBoost > 0.15
+              ? `rgba(232,163,61,${0.12+t*0.25})`
+              : `rgba(95,212,196,${0.05+t*0.12})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+          }
+        }
+      }
+      // agents
+      for (let a of agents){
+        const r = 1.6 + a.alert*2.2;
+        ctx.beginPath();
+        ctx.arc(a.x,a.y,r,0,Math.PI*2);
+        ctx.fillStyle = a.alert > 0.1
+          ? `rgba(232,163,61,${0.55+a.alert*0.45})`
+          : 'rgba(95,212,196,0.55)';
+        ctx.fill();
+      }
+    }
+
+    let raf;
+    function loop(){
+      step(); draw();
+      raf = requestAnimationFrame(loop);
+    }
+
+    canvas.parentElement.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - rect.left; mouse.y = e.clientY - rect.top; mouse.active = true;
+    });
+    canvas.parentElement.addEventListener('mouseleave', () => { mouse.active = false; });
+    canvas.parentElement.addEventListener('touchmove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const t = e.touches[0];
+      mouse.x = t.clientX - rect.left; mouse.y = t.clientY - rect.top; mouse.active = true;
+    }, { passive:true });
+
+    window.addEventListener('resize', resize);
+
+    init();
+    if (reduceMotion){ draw(); } else { loop(); }
+  })();
+
+  // ============================================================
+  // CAPSTONE CARD — small static-ish network graph, gently pulses
+  // ============================================================
+  (function network(){
+    const canvas = document.getElementById('network');
+    const ctx = canvas.getContext('2d');
+    let w,h,dpr, nodes=[];
+
+    function resize(){
+      dpr = Math.min(window.devicePixelRatio||1, 2);
+      w = canvas.clientWidth = canvas.parentElement.offsetWidth;
+      h = canvas.clientHeight = canvas.parentElement.offsetHeight;
+      canvas.width = w*dpr; canvas.height = h*dpr;
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+
+    function init(){
+      resize();
+      const N = 16;
+      nodes = Array.from({length:N}, (_,i) => ({
+        x: Math.random()*w, y: Math.random()*h,
+        vx:(Math.random()-0.5)*0.15, vy:(Math.random()-0.5)*0.15,
+        flagged: Math.random() < 0.18,
+        phase: Math.random()*Math.PI*2
+      }));
+    }
+
+    function draw(t){
+      ctx.clearRect(0,0,w,h);
+      for (let n of nodes){
+        n.x += n.vx; n.y += n.vy;
+        if (n.x<10||n.x>w-10) n.vx*=-1;
+        if (n.y<10||n.y>h-10) n.vy*=-1;
+      }
+      for (let i=0;i<nodes.length;i++){
+        for (let j=i+1;j<nodes.length;j++){
+          const a=nodes[i], b=nodes[j];
+          const d = Math.hypot(a.x-b.x, a.y-b.y);
+          if (d < 110){
+            ctx.strokeStyle = `rgba(95,212,196,${0.16*(1-d/110)})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+          }
+        }
+      }
+      for (let n of nodes){
+        const pulse = n.flagged ? (Math.sin(t/400 + n.phase)*0.5+0.5) : 0;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 2.6 + pulse*2, 0, Math.PI*2);
+        ctx.fillStyle = n.flagged ? `rgba(232,163,61,${0.55+pulse*0.4})` : 'rgba(95,212,196,0.5)';
+        ctx.fill();
+        if (n.flagged){
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 8 + pulse*6, 0, Math.PI*2);
+          ctx.strokeStyle = `rgba(232,163,61,${0.25*(1-pulse)})`;
+          ctx.stroke();
+        }
+      }
+    }
+
+    function loop(t){ draw(t); requestAnimationFrame(loop); }
+    window.addEventListener('resize', resize);
+    init();
+    if (reduceMotion){ draw(0); } else { requestAnimationFrame(loop); }
+  })();
+</script>
+
+</body>
+</html>
